@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUYỆN TẬP TOEIC PART 5 - CONJUNCTIONS TEST 01 (101–130)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- LZ-String để nén dữ liệu bài làm khi gửi lên Google Apps Script / URL -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif !important;
+        }
+        /* Thanh cuộn tùy chỉnh */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background-color: #94a3b8;
+        }
+        /* Chặn bôi đen khi kéo thanh chia màn hình */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Hiệu ứng xuất hiện mượt mà */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        /* Vòng xoay tải khi đang gửi bài */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Tùy chỉnh Radio Button chuẩn đẹp */
+        .mcq-radio {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            background-color: #ffffff;
+            display: grid;
+            place-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+        .mcq-radio::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: transform 0.15s ease-in-out;
+            background-color: #5850ec;
+        }
+        .mcq-radio:checked {
+            border-color: #5850ec;
+        }
+        .mcq-radio:checked::before {
+            transform: scale(1);
+        }
+        .mcq-radio:disabled {
+            cursor: default;
+        }
+
+        /* Trạng thái ô phương án khi đang được chọn (trước khi nộp bài) */
+        .mcq-option {
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        body:not(.submitted) .mcq-option:has(.mcq-radio:checked),
+        body:not(.submitted) .mcq-option.mcq-selected {
+            background-color: #eef2ff;
+            border-color: #a5b4fc;
+        }
+
+        /* Trạng thái sau khi chấm điểm */
+        .mcq-correct {
+            background: #edf7ee !important;
+            border: 2px solid #58a35b !important;
+            opacity: 1 !important;
+        }
+        .mcq-wrong {
+            background: rgba(254, 242, 242, 0.7) !important;
+            border: 2px solid #ef4444 !important;
+            opacity: 1 !important;
+        }
+        .mcq-correct .option-text {
+            color: #285b30 !important;
+            font-weight: 500;
+        }
+        .mcq-wrong .option-text {
+            color: #dc2626 !important;
+            font-weight: 500;
+        }
+        .mcq-correct .mcq-radio {
+            border-color: #58a35b !important;
+        }
+        .mcq-correct .mcq-radio::before {
+            background-color: #58a35b !important;
+        }
+        .mcq-wrong .mcq-radio {
+            border-color: #ef4444 !important;
+        }
+        .mcq-wrong .mcq-radio::before {
+            background-color: #ef4444 !important;
+        }
+        .mcq-correct::after {
+            content: '✓';
+            margin-left: auto;
+            padding-left: 12px;
+            color: #58a35b;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .mcq-wrong::after {
+            content: '✕';
+            margin-left: auto;
+            padding-left: 12px;
+            color: #dc2626;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        /* Nút Dịch câu hỏi & đáp án (Chỉ hiện sau khi nộp bài) */
+        .question-translate-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 15px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 999px;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 36px;
+            transition: all 0.15s ease;
+        }
+        .question-translate-button svg {
+            width: 18px;
+            height: 18px;
+        }
+        .question-translate-button[aria-pressed="true"] {
+            background: #fff7ed;
+            color: #ea580c;
+            border-color: #ea580c;
+        }
+        .question-translate-button:focus-visible {
+            outline: 2px solid #ea580c;
+            outline-offset: 2px;
+        }
+        .question-vi {
+            display: none;
+            margin-top: 4px;
+            font-size: calc(1em - 1px);
+            font-weight: 400;
+            line-height: 1.5;
+            color: #64748b;
+        }
+        .show-question-translation .question-vi {
+            display: block;
+        }
+        .mcq-correct .question-vi,
+        .mcq-wrong .question-vi {
+            opacity: 0.85;
+        }
+        body:not(.submitted) .question-translate-button {
+            display: none;
+        }
+        body:not(.submitted) .question-vi {
+            display: none !important;
+        }
+        body:not(.submitted) .post-submit-bar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col bg-gray-50 overflow-hidden">
+
+    <!-- THÔNG BÁO NỔI (TOAST MESSAGE BOX THAY CHO ALERT) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- 1. HEADER CHÍNH -->
+    <header class="bg-[#c2410c] text-white p-5 lg:px-8 flex flex-wrap gap-3 items-center justify-between shadow-md shrink-0">
+        <div>
+            <h1 id="header-title" class="text-[22px] sm:text-[26px] font-bold uppercase tracking-wide">LUYỆN TẬP TOEIC PART 5</h1>
+            <p id="header-subtitle" class="text-orange-100/90 text-[12px] sm:text-[13px] tracking-[0.2em] uppercase mt-1 font-medium">CONJUNCTIONS · TEST 01 (101–130)</p>
+        </div>
+        <div class="border border-white/80 bg-white/10 text-white font-semibold py-2 px-5 sm:px-6 rounded-full text-[13px] sm:text-[15px] tracking-wide">
+            TRẮC NGHIỆM · TOEIC Part 5
+        </div>
+    </header>
+
+    <!-- 2. THANH ĐIỀU HƯỚNG TABS -->
+    <nav class="bg-white border-b border-gray-200 shadow-sm shrink-0">
+        <div id="tabs-container" class="flex overflow-x-auto py-3 px-4 lg:px-8 gap-3 items-center md:justify-center" style="scrollbar-width: none;">
+            <!-- Tabs được render bằng JavaScript -->
+        </div>
+    </nav>
+
+    <!-- 3. KHU VỰC NỘI DUNG CHIA ĐÔI -->
+    <main id="main-container" class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+
+        <!-- NỬA TRÁI (Hướng dẫn làm bài TOEIC Part 5) -->
+        <div id="left-panel" class="md:h-full overflow-y-auto custom-scrollbar bg-white w-full md:w-[38%] max-h-[30vh] md:max-h-none border-b md:border-b-0 border-gray-200">
+            <!-- Nội dung nửa trái được render bằng JS -->
+        </div>
+
+        <!-- THANH KÉO GIÃN (RESIZER) -->
+        <div id="resizer" class="hidden md:flex relative w-5 flex-shrink-0 cursor-col-resize flex-col items-center justify-center z-30 group hover:bg-gray-50">
+            <div id="resizer-line" class="absolute inset-y-0 w-[2px] bg-gray-200 transition-colors group-hover:bg-[#5850ec]"></div>
+            <div id="resizer-handle" class="z-10 bg-white border-2 border-gray-300 group-hover:border-[#5850ec] rounded-md h-12 w-6 flex items-center justify-center shadow-sm transition-colors">
+                <svg width="14" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="group-hover:stroke-[#5850ec] transition-colors">
+                    <path d="M9 18l-6-6 6-6" />
+                    <path d="M15 18l6-6-6-6" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- NỬA PHẢI (Khu vực làm bài trắc nghiệm) -->
+        <div id="right-panel" class="flex-1 md:h-full overflow-y-auto custom-scrollbar bg-gray-50/60 relative w-full md:w-[62%]">
+            <!-- Nội dung nửa phải được render bằng JS -->
+        </div>
+
+    </main>
+
+    <!-- 4. FOOTER NỘP BÀI TỔNG -->
+    <footer class="bg-white border-t border-gray-200 py-4 px-5 lg:px-8 shrink-0 flex flex-wrap items-center justify-center gap-4 z-20 shadow-[0_-5px_15px_-3px_rgba(0,0,0,0.05)]">
+        <input
+            id="student-name"
+            type="text"
+            placeholder="HỌ VÀ TÊN CỦA BẠN..."
+            class="border border-orange-200 rounded-md px-4 py-2.5 w-full sm:w-[280px] text-[14px] font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#ea580c] focus:ring-1 focus:ring-[#ea580c] transition-colors disabled:bg-gray-100 disabled:text-gray-500"
+        />
+        <button id="submit-btn" onclick="submitAndSendEmail()" class="bg-[#ea580c] hover:bg-[#c2410c] text-white font-bold text-[14px] px-8 py-2.5 rounded-md shadow-md transition-colors uppercase tracking-wide disabled:opacity-70 disabled:cursor-not-allowed">
+            Nộp và Chấm điểm
+        </button>
+        <!-- Hiển thị tổng điểm tất cả các bộ đề -->
+        <div id="footer-score-display" class="hidden bg-green-50 text-green-700 font-bold text-[15px] px-5 py-2 rounded-md border border-green-200 shadow-sm items-center gap-2 transition-all">
+            TỔNG ĐIỂM CỦA BẠN: <span id="footer-score-text" class="text-xl text-green-600 ml-1">0/0</span>
+        </div>
+    </footer>
+
+    <!-- NÚT GỌI NOTE Ở RÌA PHẢI -->
+    <button onclick="openNotePanel()" class="fixed right-0 top-1/2 -translate-y-1/2 bg-[#5850ec] text-white py-3 px-1.5 rounded-l-lg shadow-md hover:bg-[#4f46e5] hover:pr-3 transition-all duration-300 z-40 flex flex-col items-center gap-2 opacity-75 hover:opacity-100" aria-label="Mở ghi chú cá nhân">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="font-bold text-[12px] tracking-widest uppercase" style="writing-mode: vertical-rl; transform: rotate(180deg);">Note</span>
+    </button>
+
+    <!-- MÀN MỜ (OVERLAY) ĐỂ ĐÓNG NOTE -->
+    <div id="note-overlay" onclick="closeNotePanel()" class="fixed inset-0 bg-black/10 z-[45] hidden transition-opacity backdrop-blur-[1px] cursor-pointer"></div>
+
+    <!-- PANEL GHI CHÚ NOTE -->
+    <div id="note-panel" class="fixed top-0 right-0 h-full w-[350px] max-w-[90vw] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gray-200">
+        <div class="p-5 bg-[#5850ec] text-white flex justify-between items-center shadow-md">
+            <h3 class="font-bold text-[17px] flex items-center gap-2 tracking-wide uppercase">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Ghi chú cá nhân
+            </h3>
+            <button type="button" onclick="closeNotePanel()" class="p-2 -mr-2 rounded-lg hover:bg-white/20 text-white transition-all cursor-pointer" aria-label="Đóng ghi chú">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="p-5 flex-1 flex flex-col bg-gray-50">
+            <textarea id="user-notes" class="flex-1 w-full bg-white border border-gray-200 rounded-xl p-4 focus:outline-none focus:border-[#5850ec] focus:ring-1 focus:ring-[#5850ec] resize-none text-[15px] text-gray-700 leading-relaxed shadow-inner" placeholder="Ghi chú từ vựng, cấu trúc ngữ pháp hoặc mẹo làm bài tại đây... (Tự động lưu!)"></textarea>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // WEB APP URL CỦA GOOGLE APPS SCRIPT
+        // =====================================================================
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzpmM0nl89TF31CeC5RYizNiSpFzU-oSyamxiIXDqg_fHLeO4d1GYIFNglL7vD9B6fu/exec";
+        // =====================================================================
+
+        // --- HỆ THỐNG THÔNG BÁO TOAST (THAY THẾ ALERT) ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-green-600 text-white border-green-700',
+                error: 'bg-red-600 text-white border-red-700',
+                warning: 'bg-amber-500 text-white border-amber-600',
+                info: 'bg-slate-800 text-white border-slate-900'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-start justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-[14px] font-medium animate-fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <span class="leading-snug">${message}</span>
+                <button type="button" class="shrink-0 opacity-80 hover:opacity-100 font-bold text-lg leading-none" onclick="this.parentElement.remove()" aria-label="Đóng thông báo">&times;</button>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 4500);
+        }
+
+        // --- DỮ LIỆU 3 BỘ ĐỀ TOEIC PART 5: CONJUNCTIONS - TEST 01 (30 CÂU: TỪ CÂU 101 ĐẾN 130) ---
+        const EXAM_SETS = [
+            {
+                id: 'part5_conj_set_1',
+                label: 'Bộ đề 1 (101–110)',
+                subtitle: 'Câu 101 – 110 · Conjunctions (Test 01)',
+                questions: [
+                    {
+                        id: 'q101',
+                        num: 101,
+                        text: "The receptionist will print the seminar badges ------- place them on the front desk.",
+                        translation: "Nhân viên lễ tân sẽ in thẻ tên hội thảo và đặt chúng lên bàn lễ tân.",
+                        options: {
+                            A: "so",
+                            B: "and",
+                            C: "but",
+                            D: "nor"
+                        },
+                        optionTranslations: {
+                            A: "vì vậy, cho nên (liên từ chỉ kết quả)",
+                            B: "và (liên từ kết hợp)",
+                            C: "nhưng (liên từ chỉ sự tương phản)",
+                            D: "cũng không (liên từ phủ định)"
+                        },
+                        answer: "B",
+                        explanation: {
+                            ruleHtml: "Hai động từ nguyên mẫu <em>print</em> và <em>place</em> là hai hành động song song cùng do nhân viên lễ tân thực hiện và dùng chung trợ động từ <em>will</em>. Ta dùng liên từ kết hợp <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">and (và)</span> để nối hai động từ nối tiếp nhau.",
+                            evidenceEn: "The receptionist will print the seminar badges <strong>and</strong> place them on the front desk.",
+                            evidenceVi: "Nhân viên lễ tân sẽ in thẻ tên hội thảo và đặt chúng lên bàn lễ tân.",
+                            wrongReasons: [
+                                "<strong>A. so:</strong> chỉ quan hệ nguyên nhân – kết quả và thường nối hai mệnh đề hoàn chỉnh, không nối hai động từ chung <em>will</em>.",
+                                "<strong>C. but:</strong> diễn tả sự tương phản, không phù hợp vì in thẻ và đặt lên bàn là hai bước bổ sung liên tiếp.",
+                                "<strong>D. nor:</strong> mang nghĩa phủ định (cũng không), sai nghĩa trong câu khẳng định."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q102',
+                        num: 102,
+                        text: "Please check your shipping address carefully ------- you place your first order online.",
+                        translation: "Vui lòng kiểm tra địa chỉ giao hàng thật kỹ trước khi bạn đặt đơn hàng trực tuyến đầu tiên.",
+                        options: {
+                            A: "during",
+                            B: "according to",
+                            C: "before",
+                            D: "in front of"
+                        },
+                        optionTranslations: {
+                            A: "trong suốt (giới từ + cụm danh từ)",
+                            B: "theo như (giới từ + cụm danh từ)",
+                            C: "trước khi (liên từ chỉ thời gian + mệnh đề)",
+                            D: "ở phía trước (giới từ chỉ vị trí)"
+                        },
+                        answer: "C",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là một mệnh đề hoàn chỉnh gồm chủ ngữ <em>you</em> và động từ <em>place</em>. Về nghĩa, cần kiểm tra địa chỉ trước khi đặt hàng → chọn liên từ chỉ thời gian <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">before (trước khi)</span>.",
+                            evidenceEn: "Please check your shipping address carefully <strong>before</strong> you place your first order online.",
+                            evidenceVi: "Vui lòng kiểm tra địa chỉ giao hàng thật kỹ trước khi bạn đặt đơn hàng trực tuyến đầu tiên.",
+                            wrongReasons: [
+                                "<strong>A. during:</strong> là giới từ, chỉ đi với cụm danh từ, không đi trước mệnh đề <em>you place...</em>.",
+                                "<strong>B. according to:</strong> là cụm giới từ (theo như), không theo sau bởi mệnh đề.",
+                                "<strong>D. in front of:</strong> là giới từ chỉ vị trí không gian, sai cả ngữ pháp lẫn nghĩa."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q103',
+                        num: 103,
+                        text: "------- the delay, all the packages were delivered on the same day.",
+                        translation: "Mặc dù có sự chậm trễ, tất cả các kiện hàng đều đã được giao trong cùng một ngày.",
+                        options: {
+                            A: "Despite",
+                            B: "Although",
+                            C: "However",
+                            D: "According to"
+                        },
+                        optionTranslations: {
+                            A: "mặc dù (giới từ + cụm danh từ)",
+                            B: "mặc dù (liên từ + mệnh đề)",
+                            C: "tuy nhiên (trạng từ liên kết)",
+                            D: "theo như (giới từ + cụm danh từ)"
+                        },
+                        answer: "A",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là cụm danh từ <em>the delay</em> (không có động từ chia thì). Vế sau cho thấy kết quả trái dự kiến (vẫn giao đủ hàng trong ngày) → chọn giới từ chỉ sự nhượng bộ <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">Despite + N/cụm danh từ (Mặc dù)</span>.",
+                            evidenceEn: "<strong>Despite</strong> the delay, all the packages were delivered on the same day.",
+                            evidenceVi: "Mặc dù có sự chậm trễ, tất cả các kiện hàng đều đã được giao trong cùng một ngày.",
+                            wrongReasons: [
+                                "<strong>B. Although:</strong> là liên từ, bắt buộc phải theo sau bởi một mệnh đề đầy đủ (S + V).",
+                                "<strong>C. However:</strong> là trạng từ liên kết (tuy nhiên), không dùng trực tiếp trước cụm danh từ như một giới từ.",
+                                "<strong>D. According to:</strong> nghĩa là \"theo như\", không tạo quan hệ đối lập với kết quả giao hàng trong ngày."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q104',
+                        num: 104,
+                        text: "Contact your supervisor ------- you need someone to cover your shift on Monday.",
+                        translation: "Hãy liên hệ với người giám sát của bạn nếu bạn cần ai đó làm thay ca vào thứ Hai.",
+                        options: {
+                            A: "also",
+                            B: "during",
+                            C: "regarding",
+                            D: "if"
+                        },
+                        optionTranslations: {
+                            A: "cũng, ngoài ra (trạng từ)",
+                            B: "trong suốt (giới từ + cụm danh từ)",
+                            C: "liên quan đến, về việc (giới từ + cụm danh từ)",
+                            D: "nếu (liên từ điều kiện + mệnh đề)"
+                        },
+                        answer: "D",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là mệnh đề <em>you need someone to cover your shift on Monday</em> nêu lên điều kiện để liên hệ với cấp trên → chọn liên từ điều kiện <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">if (nếu)</span>.",
+                            evidenceEn: "Contact your supervisor <strong>if</strong> you need someone to cover your shift on Monday.",
+                            evidenceVi: "Hãy liên hệ với người giám sát của bạn nếu bạn cần ai đó làm thay ca vào thứ Hai.",
+                            wrongReasons: [
+                                "<strong>A. also:</strong> là trạng từ, không thể dùng để nối hai mệnh đề với nhau.",
+                                "<strong>B. during:</strong> là giới từ, cần theo sau bởi cụm danh từ chứ không phải mệnh đề.",
+                                "<strong>C. regarding:</strong> là giới từ (về việc), cần theo sau bởi cụm danh từ."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q105',
+                        num: 105,
+                        text: "The technician moved the copier ------- employees could open the cabinet behind it.",
+                        translation: "Kỹ thuật viên đã di chuyển máy photocopy để nhân viên có thể mở chiếc tủ ở phía sau nó.",
+                        options: {
+                            A: "as though",
+                            B: "so that",
+                            C: "because of",
+                            D: "for example"
+                        },
+                        optionTranslations: {
+                            A: "như thể là (liên từ)",
+                            B: "để mà (liên từ chỉ mục đích + mệnh đề)",
+                            C: "bởi vì (giới từ + cụm danh từ)",
+                            D: "ví dụ như (cụm từ chuyển tiếp)"
+                        },
+                        answer: "B",
+                        explanation: {
+                            ruleHtml: "Vế sau là mệnh đề nêu mục đích có động từ khuyết thiếu <em>could open</em> (để nhân viên có thể mở chiếc tủ phía sau) → chọn liên từ chỉ mục đích <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">so that + S + can/could + V (để mà)</span>.",
+                            evidenceEn: "The technician moved the copier <strong>so that</strong> employees could open the cabinet behind it.",
+                            evidenceVi: "Kỹ thuật viên đã di chuyển máy photocopy để nhân viên có thể mở chiếc tủ ở phía sau nó.",
+                            wrongReasons: [
+                                "<strong>A. as though:</strong> nghĩa là \"như thể là\", không diễn tả mục đích của việc di chuyển máy.",
+                                "<strong>C. because of:</strong> là giới từ, không đi với mệnh đề đầy đủ <em>employees could open...</em>.",
+                                "<strong>D. for example:</strong> dùng để đưa ví dụ, không có chức năng liên từ nối hai mệnh đề."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q106',
+                        num: 106,
+                        text: "------- the storage closet was out of copy paper, the secretary ordered several boxes.",
+                        translation: "Bởi vì tủ lưu trữ đã hết giấy in, cô thư ký đã đặt mua thêm vài thùng.",
+                        options: {
+                            A: "Because",
+                            B: "Despite",
+                            C: "Moreover",
+                            D: "However"
+                        },
+                        optionTranslations: {
+                            A: "bởi vì (liên từ chỉ nguyên nhân + mệnh đề)",
+                            B: "mặc dù (giới từ + cụm danh từ)",
+                            C: "hơn nữa (trạng từ liên kết)",
+                            D: "tuy nhiên (trạng từ liên kết)"
+                        },
+                        answer: "A",
+                        explanation: {
+                            ruleHtml: "Mệnh đề đầu tiên có động từ <em>was out of</em> (đã hết giấy), nêu rõ lý do khiến thư ký đặt thêm giấy ở mệnh đề sau → chọn liên từ chỉ nguyên nhân <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">Because + S + V (Bởi vì)</span>.",
+                            evidenceEn: "<strong>Because</strong> the storage closet was out of copy paper, the secretary ordered several boxes.",
+                            evidenceVi: "Bởi vì tủ lưu trữ đã hết giấy in, cô thư ký đã đặt mua thêm vài thùng.",
+                            wrongReasons: [
+                                "<strong>B. Despite:</strong> là giới từ đi với cụm danh từ và mang nghĩa nhượng bộ (mặc dù), sai cả ngữ pháp lẫn nghĩa.",
+                                "<strong>C. Moreover:</strong> là trạng từ liên kết (hơn nữa), không thể nối hai mệnh đề trong cùng một câu chỉ bằng dấu phẩy.",
+                                "<strong>D. However:</strong> là trạng từ liên kết mang nghĩa tương phản (tuy nhiên), sai cấu trúc và sai logic nguyên nhân – kết quả."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q107',
+                        num: 107,
+                        text: "The monthly fee for the copier covers ------- maintenance and repairs.",
+                        translation: "Phí hằng tháng cho máy photocopy bao gồm cả bảo trì và sửa chữa.",
+                        options: {
+                            A: "each",
+                            B: "almost",
+                            C: "both",
+                            D: "either"
+                        },
+                        optionTranslations: {
+                            A: "mỗi (từ hạn định + danh từ số ít)",
+                            B: "hầu như, gần như (trạng từ)",
+                            C: "cả hai (liên từ tương quan: both ... and ...)",
+                            D: "hoặc (liên từ tương quan: either ... or ...)"
+                        },
+                        answer: "C",
+                        explanation: {
+                            ruleHtml: "Phía sau có liên từ <em>and</em> nối hai danh từ <em>maintenance</em> và <em>repairs</em>. Cấu trúc liên từ tương quan chuẩn là <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">both A and B (cả A lẫn B)</span>, cho biết mức phí bao gồm cả hai khoản.",
+                            evidenceEn: "The monthly fee for the copier covers <strong>both</strong> maintenance and repairs.",
+                            evidenceVi: "Phí hằng tháng cho máy photocopy bao gồm cả bảo trì và sửa chữa.",
+                            wrongReasons: [
+                                "<strong>A. each:</strong> đi với danh từ đếm được số ít, không đi thành cặp <em>each ... and ...</em>.",
+                                "<strong>B. almost:</strong> nghĩa là \"gần như\", không dùng để ghép cặp với <em>and</em>.",
+                                "<strong>D. either:</strong> phải đi thành cặp <em>either ... or ...</em>, không đi với <em>and</em>."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q108',
+                        num: 108,
+                        text: "The new printer costs less than the old one, ------- it is more efficient.",
+                        translation: "Chiếc máy in mới có giá thấp hơn chiếc cũ, nhưng nó lại hoạt động hiệu quả hơn.",
+                        options: {
+                            A: "or",
+                            B: "so",
+                            C: "accordingly",
+                            D: "but"
+                        },
+                        optionTranslations: {
+                            A: "hoặc, nếu không (liên từ kết hợp)",
+                            B: "vì vậy (liên từ kết hợp chỉ kết quả)",
+                            C: "theo đó, do vậy (trạng từ liên kết)",
+                            D: "nhưng (liên từ kết hợp chỉ sự tương phản)"
+                        },
+                        answer: "D",
+                        explanation: {
+                            ruleHtml: "Hai mệnh đề tạo sự tương phản đáng ngạc nhiên: <em>costs less</em> (giá rẻ hơn) đối lập với <em>is more efficient</em> (hiệu suất cao hơn) → dùng liên từ kết hợp chỉ sự tương phản <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">, but (nhưng)</span>.",
+                            evidenceEn: "The new printer costs less than the old one, <strong>but</strong> it is more efficient.",
+                            evidenceVi: "Chiếc máy in mới có giá thấp hơn chiếc cũ, nhưng nó lại hoạt động hiệu quả hơn.",
+                            wrongReasons: [
+                                "<strong>A. or:</strong> chỉ sự lựa chọn hoặc hệ quả \"nếu không\", sai logic câu.",
+                                "<strong>B. so:</strong> chỉ kết quả; nếu dùng <em>so</em> sẽ biến việc giá rẻ thành nguyên nhân tạo ra hiệu suất cao, không hợp lý.",
+                                "<strong>C. accordingly:</strong> là trạng từ liên kết (không nối trực tiếp hai mệnh đề bằng dấu phẩy) và mang nghĩa hệ quả."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q109',
+                        num: 109,
+                        text: "Tickets for the performance will be available online ------- at the front desk.",
+                        translation: "Vé cho buổi biểu diễn sẽ được bán trực tuyến thay vì tại quầy lễ tân.",
+                        options: {
+                            A: "in case",
+                            B: "rather than",
+                            C: "as soon as",
+                            D: "otherwise"
+                        },
+                        optionTranslations: {
+                            A: "phòng khi (liên từ + mệnh đề)",
+                            B: "thay vì (liên từ / giới từ chỉ sự thay thế)",
+                            C: "ngay khi (liên từ thời gian + mệnh đề)",
+                            D: "nếu không thì (trạng từ liên kết)"
+                        },
+                        answer: "B",
+                        explanation: {
+                            ruleHtml: "Hai cụm trạng ngữ chỉ nơi chốn song song là <em>online</em> và <em>at the front desk</em> (không có động từ chia thì). Để diễn tả kênh bán vé này thay thế cho kênh kia, ta dùng <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">rather than (thay vì)</span>.",
+                            evidenceEn: "Tickets for the performance will be available online <strong>rather than</strong> at the front desk.",
+                            evidenceVi: "Vé cho buổi biểu diễn sẽ được bán trực tuyến thay vì tại quầy lễ tân.",
+                            wrongReasons: [
+                                "<strong>A. in case:</strong> là liên từ cần theo sau bởi một mệnh đề đầy đủ (S + V).",
+                                "<strong>C. as soon as:</strong> là liên từ thời gian, bắt buộc đi với mệnh đề.",
+                                "<strong>D. otherwise:</strong> là trạng từ liên kết (nếu không thì), không nối hai cụm trạng ngữ <em>online</em> và <em>at the front desk</em>."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q110',
+                        num: 110,
+                        text: "The accounting department will not pay the invoice ------- it receives a copy of the contract from management.",
+                        translation: "Phòng kế toán sẽ không thanh toán hóa đơn cho đến khi nhận được một bản sao hợp đồng từ ban quản lý.",
+                        options: {
+                            A: "until",
+                            B: "during",
+                            C: "so that",
+                            D: "according to"
+                        },
+                        optionTranslations: {
+                            A: "cho đến khi (liên từ thời gian + mệnh đề)",
+                            B: "trong suốt (giới từ + cụm danh từ)",
+                            C: "để mà (liên từ mục đích + mệnh đề)",
+                            D: "theo như (giới từ + cụm danh từ)"
+                        },
+                        answer: "A",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là mệnh đề <em>it receives a copy of the contract</em>. Cấu trúc quen thuộc <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">not ... until (không làm gì cho đến khi...)</span> cho biết phòng kế toán chỉ thanh toán sau khi đã nhận bản sao hợp đồng.",
+                            evidenceEn: "The accounting department will not pay the invoice <strong>until</strong> it receives a copy of the contract from management.",
+                            evidenceVi: "Phòng kế toán sẽ không thanh toán hóa đơn cho đến khi nhận được một bản sao hợp đồng từ ban quản lý.",
+                            wrongReasons: [
+                                "<strong>B. during:</strong> là giới từ, không thể đứng trước mệnh đề <em>it receives...</em>.",
+                                "<strong>C. so that:</strong> mang nghĩa mục đích (để mà), sai nghĩa với vế phủ định <em>will not pay</em>.",
+                                "<strong>D. according to:</strong> là cụm giới từ, chỉ đi với cụm danh từ."
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'part5_conj_set_2',
+                label: 'Bộ đề 2 (111–120)',
+                subtitle: 'Câu 111 – 120 · Conjunctions (Test 01)',
+                questions: [
+                    {
+                        id: 'q111',
+                        num: 111,
+                        text: "------- the meeting room has only ten seats, the supervisor has invited twenty employees.",
+                        translation: "Mặc dù phòng họp chỉ có mười chỗ ngồi, người giám sát đã mời tới hai mươi nhân viên.",
+                        options: {
+                            A: "Because",
+                            B: "As soon as",
+                            C: "Although",
+                            D: "During"
+                        },
+                        optionTranslations: {
+                            A: "bởi vì (liên từ nguyên nhân)",
+                            B: "ngay khi (liên từ thời gian)",
+                            C: "mặc dù (liên từ nhượng bộ + mệnh đề)",
+                            D: "trong suốt (giới từ + cụm danh từ)"
+                        },
+                        answer: "C",
+                        explanation: {
+                            ruleHtml: "Hai chi tiết <em>only ten seats</em> (chỉ có 10 ghế) và <em>invited twenty employees</em> (mời 20 nhân viên) tạo thế đối lập rõ rệt. Phía sau chỗ trống là một mệnh đề có động từ <em>has</em> → chọn liên từ nhượng bộ <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">Although + S + V (Mặc dù)</span>.",
+                            evidenceEn: "<strong>Although</strong> the meeting room has only ten seats, the supervisor has invited twenty employees.",
+                            evidenceVi: "Mặc dù phòng họp chỉ có mười chỗ ngồi, người giám sát đã mời tới hai mươi nhân viên.",
+                            wrongReasons: [
+                                "<strong>A. Because:</strong> chỉ nguyên nhân, không hợp lý khi nói \"vì chỉ có 10 ghế nên mời 20 người\".",
+                                "<strong>B. As soon as:</strong> chỉ thời gian (ngay khi), sai logic câu.",
+                                "<strong>D. During:</strong> là giới từ, không đi với mệnh đề hoàn chỉnh."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q112',
+                        num: 112,
+                        text: "Please leave the hallway empty ------- the delivery team can move the furniture into the main lobby.",
+                        translation: "Vui lòng để trống hành lang để đội giao hàng có thể chuyển đồ nội thất vào sảnh chính.",
+                        options: {
+                            A: "despite",
+                            B: "as though",
+                            C: "likewise",
+                            D: "so that"
+                        },
+                        optionTranslations: {
+                            A: "mặc dù (giới từ + cụm danh từ)",
+                            B: "như thể là (liên từ)",
+                            C: "tương tự như vậy (trạng từ liên kết)",
+                            D: "để mà (liên từ chỉ mục đích + mệnh đề)"
+                        },
+                        answer: "D",
+                        explanation: {
+                            ruleHtml: "Việc để trống hành lang nhằm mục đích giúp đội giao hàng chuyển đồ. Mệnh đề sau có động từ khuyết thiếu <em>can move</em> → chọn liên từ chỉ mục đích <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">so that + S + can + V (để mà)</span>.",
+                            evidenceEn: "Please leave the hallway empty <strong>so that</strong> the delivery team can move the furniture into the main lobby.",
+                            evidenceVi: "Vui lòng để trống hành lang để đội giao hàng có thể chuyển đồ nội thất vào sảnh chính.",
+                            wrongReasons: [
+                                "<strong>A. despite:</strong> là giới từ đi với cụm danh từ và mang nghĩa nhượng bộ, sai cả cấu trúc lẫn nghĩa.",
+                                "<strong>B. as though:</strong> nghĩa là \"như thể là\", không diễn tả mục đích.",
+                                "<strong>C. likewise:</strong> là trạng từ liên kết (tương tự vậy), không nối trực tiếp hai mệnh đề."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q113',
+                        num: 113,
+                        text: "Customers can request a copy of the price list ------- the receptionist at the front desk.",
+                        translation: "Khách hàng có thể yêu cầu một bản sao bảng giá từ nhân viên lễ tân tại bàn tiếp tân.",
+                        options: {
+                            A: "from",
+                            B: "when",
+                            C: "because",
+                            D: "into"
+                        },
+                        optionTranslations: {
+                            A: "từ (giới từ)",
+                            B: "khi (liên từ + mệnh đề)",
+                            C: "bởi vì (liên từ + mệnh đề)",
+                            D: "vào trong (giới từ chỉ hướng)"
+                        },
+                        answer: "A",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là cụm danh từ chỉ người <em>the receptionist at the front desk</em> (không có động từ chia thì). Cấu trúc cố định là <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">request something from someone (yêu cầu ai cung cấp thứ gì)</span>.",
+                            evidenceEn: "Customers can request a copy of the price list <strong>from</strong> the receptionist at the front desk.",
+                            evidenceVi: "Khách hàng có thể yêu cầu một bản sao bảng giá từ nhân viên lễ tân tại bàn tiếp tân.",
+                            wrongReasons: [
+                                "<strong>B. when:</strong> là liên từ, cần theo sau bởi mệnh đề có chủ ngữ và động từ.",
+                                "<strong>C. because:</strong> là liên từ, cần một mệnh đề đầy đủ phía sau.",
+                                "<strong>D. into:</strong> là giới từ chỉ sự di chuyển vào bên trong, sai collocation với <em>request</em>."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q114',
+                        num: 114,
+                        text: "The training session was postponed ------- a problem with the new equipment in the conference room upstairs.",
+                        translation: "Buổi đào tạo đã bị hoãn lại do một sự cố với thiết bị mới ở phòng hội nghị tầng trên.",
+                        options: {
+                            A: "because",
+                            B: "even though",
+                            C: "because of",
+                            D: "however"
+                        },
+                        optionTranslations: {
+                            A: "bởi vì (liên từ + mệnh đề)",
+                            B: "mặc dù (liên từ + mệnh đề)",
+                            C: "bởi vì, do (giới từ + cụm danh từ)",
+                            D: "tuy nhiên (trạng từ liên kết)"
+                        },
+                        answer: "C",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là cụm danh từ <em>a problem with the new equipment...</em> (không có động từ chia thì) nêu nguyên nhân khiến buổi đào tạo bị hoãn → chọn cụm giới từ <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">because of + cụm danh từ (bởi vì / do)</span>.",
+                            evidenceEn: "The training session was postponed <strong>because of</strong> a problem with the new equipment in the conference room upstairs.",
+                            evidenceVi: "Buổi đào tạo đã bị hoãn lại do một sự cố với thiết bị mới ở phòng hội nghị tầng trên.",
+                            wrongReasons: [
+                                "<strong>A. because:</strong> là liên từ, bắt buộc phải có mệnh đề đầy đủ (S + V) theo sau.",
+                                "<strong>B. even though:</strong> là liên từ nhượng bộ (mặc dù), sai cả cấu trúc lẫn nghĩa.",
+                                "<strong>D. however:</strong> là trạng từ liên kết, không đứng trước cụm danh từ để chỉ nguyên nhân."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q115',
+                        num: 115,
+                        text: "Please bring an extra copy of your report ------- the printer is out of paper.",
+                        translation: "Vui lòng mang theo một bản sao dự phòng của báo cáo phòng khi máy in hết giấy.",
+                        options: {
+                            A: "as of",
+                            B: "in case",
+                            C: "so that",
+                            D: "during"
+                        },
+                        optionTranslations: {
+                            A: "kể từ (giới từ + mốc thời gian)",
+                            B: "phòng khi, đề phòng trường hợp (liên từ + mệnh đề)",
+                            C: "để mà (liên từ mục đích + mệnh đề)",
+                            D: "trong suốt (giới từ + cụm danh từ)"
+                        },
+                        answer: "B",
+                        explanation: {
+                            ruleHtml: "Mang thêm bản báo cáo (<em>bring an extra copy</em>) là biện pháp dự phòng cho tình huống có thể xảy ra ở vế sau (<em>the printer is out of paper</em>) → chọn liên từ <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">in case + S + V (phòng khi)</span>.",
+                            evidenceEn: "Please bring an extra copy of your report <strong>in case</strong> the printer is out of paper.",
+                            evidenceVi: "Vui lòng mang theo một bản sao dự phòng của báo cáo phòng khi máy in hết giấy.",
+                            wrongReasons: [
+                                "<strong>A. as of:</strong> là cụm giới từ đi với mốc thời gian (ví dụ: <em>as of Monday</em>), không đi với mệnh đề.",
+                                "<strong>C. so that:</strong> mang nghĩa mục đích (để mà); mang thêm bản báo cáo không phải \"để làm cho máy in hết giấy\".",
+                                "<strong>D. during:</strong> là giới từ, không đi với mệnh đề."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q116',
+                        num: 116,
+                        text: "------- management approves the budget, the department can hire two technicians for the clinic.",
+                        translation: "Ngay khi ban quản lý phê duyệt ngân sách, bộ phận có thể tuyển thêm hai kỹ thuật viên cho phòng khám.",
+                        options: {
+                            A: "Regarding",
+                            B: "However",
+                            C: "Despite",
+                            D: "Once"
+                        },
+                        optionTranslations: {
+                            A: "liên quan đến (giới từ + cụm danh từ)",
+                            B: "tuy nhiên (trạng từ liên kết)",
+                            C: "mặc dù (giới từ + cụm danh từ)",
+                            D: "một khi, ngay khi (liên từ thời gian + mệnh đề)"
+                        },
+                        answer: "D",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là một mệnh đề hoàn chỉnh <em>management approves the budget</em>. Việc phê duyệt ngân sách là mốc thời gian/điều kiện cho phép tuyển thêm kỹ thuật viên → chọn liên từ <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">Once + S + V (Một khi / Ngay khi)</span>.",
+                            evidenceEn: "<strong>Once</strong> management approves the budget, the department can hire two technicians for the clinic.",
+                            evidenceVi: "Ngay khi ban quản lý phê duyệt ngân sách, bộ phận có thể tuyển thêm hai kỹ thuật viên cho phòng khám.",
+                            wrongReasons: [
+                                "<strong>A. Regarding:</strong> là giới từ, không đứng trước mệnh đề đầy đủ.",
+                                "<strong>B. However:</strong> là trạng từ liên kết, không nối được hai mệnh đề trong câu này.",
+                                "<strong>C. Despite:</strong> là giới từ đi với cụm danh từ và mang nghĩa đối lập."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q117',
+                        num: 117,
+                        text: "The clinic will remain open ------- the renovation of its main entrance.",
+                        translation: "Phòng khám sẽ vẫn mở cửa mặc dù đang cải tạo lối vào chính.",
+                        options: {
+                            A: "although",
+                            B: "despite",
+                            C: "however",
+                            D: "even though"
+                        },
+                        optionTranslations: {
+                            A: "mặc dù (liên từ + mệnh đề)",
+                            B: "mặc dù (giới từ + cụm danh từ)",
+                            C: "tuy nhiên (trạng từ liên kết)",
+                            D: "mặc dù (liên từ + mệnh đề)"
+                        },
+                        answer: "B",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là cụm danh từ <em>the renovation of its main entrance</em> (không có động từ chia thì). Để diễn tả phòng khám vẫn mở cửa bất chấp việc cải tạo → chọn giới từ nhượng bộ <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">despite + cụm danh từ (mặc dù)</span>.",
+                            evidenceEn: "The clinic will remain open <strong>despite</strong> the renovation of its main entrance.",
+                            evidenceVi: "Phòng khám sẽ vẫn mở cửa mặc dù đang cải tạo lối vào chính.",
+                            wrongReasons: [
+                                "<strong>A. although:</strong> là liên từ, cần một mệnh đề (S + V) theo sau.",
+                                "<strong>C. however:</strong> là trạng từ liên kết, không dùng như giới từ trước cụm danh từ.",
+                                "<strong>D. even though:</strong> là liên từ, bắt buộc phải theo sau bởi mệnh đề đầy đủ."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q118',
+                        num: 118,
+                        text: "Applicants for the position must submit a copy of their training record ------- two references from previous supervisors.",
+                        translation: "Ứng viên cho vị trí này phải nộp một bản sao hồ sơ đào tạo cũng như hai thư giới thiệu từ các quản lý trước đây.",
+                        options: {
+                            A: "as well as",
+                            B: "as soon as",
+                            C: "so that",
+                            D: "even though"
+                        },
+                        optionTranslations: {
+                            A: "cũng như, và cả (liên từ/giới từ nối cụm danh từ)",
+                            B: "ngay khi (liên từ thời gian + mệnh đề)",
+                            C: "để mà (liên từ mục đích + mệnh đề)",
+                            D: "mặc dù (liên từ nhượng bộ + mệnh đề)"
+                        },
+                        answer: "A",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là cụm danh từ <em>two references from previous supervisors</em> (không có động từ chia thì). Bản sao hồ sơ đào tạo và hai thư giới thiệu là hai phần bổ sung cho nhau trong bộ hồ sơ → chọn <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">as well as (cũng như)</span> để nối hai cụm danh từ.",
+                            evidenceEn: "Applicants for the position must submit a copy of their training record <strong>as well as</strong> two references from previous supervisors.",
+                            evidenceVi: "Ứng viên cho vị trí này phải nộp một bản sao hồ sơ đào tạo cũng như hai thư giới thiệu từ các quản lý trước đây.",
+                            wrongReasons: [
+                                "<strong>B. as soon as:</strong> là liên từ thời gian, cần theo sau bởi mệnh đề.",
+                                "<strong>C. so that:</strong> là liên từ chỉ mục đích, bắt buộc đi với mệnh đề.",
+                                "<strong>D. even though:</strong> là liên từ nhượng bộ, cần mệnh đề (S + V) phía sau."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q119',
+                        num: 119,
+                        text: "The supplier will deliver the equipment on Friday ------- on Monday as we had planned.",
+                        translation: "Nhà cung cấp sẽ giao thiết bị vào thứ Sáu thay vì vào thứ Hai như chúng tôi đã dự định.",
+                        options: {
+                            A: "as if",
+                            B: "in case",
+                            C: "however",
+                            D: "rather than"
+                        },
+                        optionTranslations: {
+                            A: "như thể là (liên từ + mệnh đề)",
+                            B: "phòng khi (liên từ + mệnh đề)",
+                            C: "tuy nhiên (trạng từ liên kết)",
+                            D: "thay vì (liên từ / giới từ chỉ sự thay thế)"
+                        },
+                        answer: "D",
+                        explanation: {
+                            ruleHtml: "Câu có hai cụm giới từ chỉ thời gian song song là <em>on Friday</em> và <em>on Monday</em>. Để diễn tả việc giao vào thứ Sáu thay cho kế hoạch ban đầu là thứ Hai → chọn <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">rather than (thay vì)</span>.",
+                            evidenceEn: "The supplier will deliver the equipment on Friday <strong>rather than</strong> on Monday as we had planned.",
+                            evidenceVi: "Nhà cung cấp sẽ giao thiết bị vào thứ Sáu thay vì vào thứ Hai như chúng tôi đã dự định.",
+                            wrongReasons: [
+                                "<strong>A. as if:</strong> nghĩa là \"như thể là\", không dùng để thay thế hai mốc thời gian.",
+                                "<strong>B. in case:</strong> cần theo sau bởi một mệnh đề đầy đủ (S + V), không đứng trực tiếp trước cụm <em>on Monday</em>.",
+                                "<strong>C. however:</strong> là trạng từ liên kết, không nối trực tiếp hai cụm trạng ngữ song song."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q120',
+                        num: 120,
+                        text: "The receptionist checks each employee's badge ------- the employee enters the building.",
+                        translation: "Nhân viên lễ tân kiểm tra thẻ của từng nhân viên khi nhân viên đó bước vào tòa nhà.",
+                        options: {
+                            A: "which",
+                            B: "what",
+                            C: "when",
+                            D: "why"
+                        },
+                        optionTranslations: {
+                            A: "cái mà (đại từ quan hệ)",
+                            B: "cái gì, điều mà (đại từ)",
+                            C: "khi, vào lúc (liên từ thời gian)",
+                            D: "tại sao (trạng từ quan hệ chỉ lý do)"
+                        },
+                        answer: "C",
+                        explanation: {
+                            ruleHtml: "Mệnh đề phía sau <em>the employee enters the building</em> đã đầy đủ chủ ngữ, động từ và tân ngữ, nêu rõ thời điểm lễ tân kiểm tra thẻ → chọn liên từ chỉ thời gian <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">when (khi)</span>.",
+                            evidenceEn: "The receptionist checks each employee's badge <strong>when</strong> the employee enters the building.",
+                            evidenceVi: "Nhân viên lễ tân kiểm tra thẻ của từng nhân viên khi nhân viên đó bước vào tòa nhà.",
+                            wrongReasons: [
+                                "<strong>A. which:</strong> đại từ quan hệ cần thay thế cho danh từ làm chủ ngữ hoặc tân ngữ thiếu trong mệnh đề sau, nhưng mệnh đề sau đã đủ thành phần.",
+                                "<strong>B. what:</strong> là đại từ dùng trong mệnh đề danh ngữ, không nối hai mệnh đề hoàn chỉnh.",
+                                "<strong>D. why:</strong> chỉ lý do (tại sao), không phù hợp ngữ cảnh chỉ thời điểm."
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                id: 'part5_conj_set_3',
+                label: 'Bộ đề 3 (121–130)',
+                subtitle: 'Câu 121 – 130 · Conjunctions (Test 01)',
+                questions: [
+                    {
+                        id: 'q121',
+                        num: 121,
+                        text: "------- the applicant has no experience in accounting, she is well qualified for the sales position at our firm.",
+                        translation: "Mặc dù ứng viên không có kinh nghiệm về kế toán, cô ấy rất đủ tiêu chuẩn cho vị trí bán hàng tại công ty chúng tôi.",
+                        options: {
+                            A: "While",
+                            B: "Because of",
+                            C: "During",
+                            D: "So that"
+                        },
+                        optionTranslations: {
+                            A: "mặc dù, trong khi (liên từ tương phản + mệnh đề)",
+                            B: "bởi vì (giới từ + cụm danh từ)",
+                            C: "trong suốt (giới từ + cụm danh từ)",
+                            D: "để mà (liên từ mục đích + mệnh đề)"
+                        },
+                        answer: "A",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là một mệnh đề (<em>the applicant has no experience...</em>). Hai vế câu mang nghĩa tương phản (không có kinh nghiệm kế toán nhưng vẫn rất phù hợp với vị trí bán hàng) → chọn liên từ tương phản <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">While + S + V (Mặc dù / Trong khi)</span>.",
+                            evidenceEn: "<strong>While</strong> the applicant has no experience in accounting, she is well qualified for the sales position at our firm.",
+                            evidenceVi: "Mặc dù ứng viên không có kinh nghiệm về kế toán, cô ấy rất đủ tiêu chuẩn cho vị trí bán hàng tại công ty chúng tôi.",
+                            wrongReasons: [
+                                "<strong>B. Because of:</strong> là giới từ đi với cụm danh từ, không đứng trước mệnh đề.",
+                                "<strong>C. During:</strong> là giới từ, không đi với mệnh đề đầy đủ.",
+                                "<strong>D. So that:</strong> chỉ mục đích (để mà), sai logic tương phản của câu."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q122',
+                        num: 122,
+                        text: "Please reserve a parking space online by Friday ------- you will have to park across from the office.",
+                        translation: "Vui lòng đặt chỗ đỗ xe trực tuyến trước thứ Sáu, nếu không bạn sẽ phải đỗ xe ở phía đối diện văn phòng.",
+                        options: {
+                            A: "but",
+                            B: "yet",
+                            C: "or",
+                            D: "so"
+                        },
+                        optionTranslations: {
+                            A: "nhưng (liên từ tương phản)",
+                            B: "tuy nhiên, vậy mà (liên từ tương phản)",
+                            C: "nếu không thì, hoặc là (liên từ kết hợp)",
+                            D: "vì vậy (liên từ kết quả)"
+                        },
+                        answer: "C",
+                        explanation: {
+                            ruleHtml: "Cấu trúc câu mệnh lệnh + hệ quả: <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">V (mệnh lệnh) + or + S + will + V (hãy làm gì, nếu không thì sẽ...)</span>. Vế sau nêu hậu quả xảy ra nếu không đặt chỗ trước thứ Sáu.",
+                            evidenceEn: "Please reserve a parking space online by Friday <strong>or</strong> you will have to park across from the office.",
+                            evidenceVi: "Vui lòng đặt chỗ đỗ xe trực tuyến trước thứ Sáu, nếu không bạn sẽ phải đỗ xe ở phía đối diện văn phòng.",
+                            wrongReasons: [
+                                "<strong>A. but:</strong> mang nghĩa \"nhưng\", không diễn tả điều kiện giả định \"nếu không thì\" sau câu mệnh lệnh.",
+                                "<strong>B. yet:</strong> tương tự <em>but</em> (vậy mà), sai logic hệ quả.",
+                                "<strong>D. so:</strong> mang nghĩa \"vì vậy\", sẽ gây vô lý (hãy đặt chỗ để rồi phải đỗ đối diện văn phòng)."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q123',
+                        num: 123,
+                        text: "The new venue has limited parking, ------- we recommend taking the bus to the conference.",
+                        translation: "Địa điểm mới có chỗ đỗ xe hạn chế, vì vậy chúng tôi khuyên bạn nên đi xe buýt đến hội nghị.",
+                        options: {
+                            A: "whereas",
+                            B: "so",
+                            C: "for example",
+                            D: "once"
+                        },
+                        optionTranslations: {
+                            A: "trong khi đó (liên từ tương phản)",
+                            B: "vì vậy, cho nên (liên từ kết hợp chỉ kết quả)",
+                            C: "ví dụ như (cụm từ chuyển tiếp)",
+                            D: "ngay khi (liên từ thời gian)"
+                        },
+                        answer: "B",
+                        explanation: {
+                            ruleHtml: "Mệnh đề đầu nêu nguyên nhân (<em>has limited parking</em> – chỗ đỗ xe hạn chế), mệnh đề sau nêu kết quả/lời khuyên (<em>we recommend taking the bus</em>) → dùng liên từ kết hợp <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">, so (vì vậy)</span>.",
+                            evidenceEn: "The new venue has limited parking, <strong>so</strong> we recommend taking the bus to the conference.",
+                            evidenceVi: "Địa điểm mới có chỗ đỗ xe hạn chế, vì vậy chúng tôi khuyên bạn nên đi xe buýt đến hội nghị.",
+                            wrongReasons: [
+                                "<strong>A. whereas:</strong> diễn tả sự đối lập (trong khi đó), sai quan hệ nguyên nhân – kết quả.",
+                                "<strong>C. for example:</strong> dùng để liệt kê ví dụ, không nối hai mệnh đề bằng dấu phẩy và sai nghĩa.",
+                                "<strong>D. once:</strong> chỉ mốc thời gian (ngay khi), không phù hợp ngữ cảnh."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q124',
+                        num: 124,
+                        text: "------- the technician had replaced the monitor, the employee could see the sales figures clearly again.",
+                        translation: "Sau khi kỹ thuật viên thay màn hình, nhân viên đã có thể nhìn rõ các số liệu bán hàng trở lại.",
+                        options: {
+                            A: "During",
+                            B: "Despite",
+                            C: "For instance",
+                            D: "After"
+                        },
+                        optionTranslations: {
+                            A: "trong suốt (giới từ + cụm danh từ)",
+                            B: "mặc dù (giới từ + cụm danh từ)",
+                            C: "ví dụ như (cụm từ chuyển tiếp)",
+                            D: "sau khi (liên từ thời gian + mệnh đề)"
+                        },
+                        answer: "D",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là mệnh đề ở thì quá khứ hoàn thành (<em>had replaced</em> – hành động hoàn tất trước). Từ <em>again</em> ở vế sau cho thấy kết quả xảy ra tiếp theo → chọn liên từ thời gian <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">After + S + had V3/ed (Sau khi)</span>.",
+                            evidenceEn: "<strong>After</strong> the technician had replaced the monitor, the employee could see the sales figures clearly again.",
+                            evidenceVi: "Sau khi kỹ thuật viên thay màn hình, nhân viên đã có thể nhìn rõ các số liệu bán hàng trở lại.",
+                            wrongReasons: [
+                                "<strong>A. During:</strong> là giới từ, chỉ đi với cụm danh từ.",
+                                "<strong>B. Despite:</strong> là giới từ nhượng bộ, không đi với mệnh đề.",
+                                "<strong>C. For instance:</strong> cụm từ đưa ví dụ, không có chức năng liên từ nối hai mệnh đề."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q125',
+                        num: 125,
+                        text: "Please post the new dress code on the bulletin board ------- all employees can see it.",
+                        translation: "Vui lòng đăng quy định trang phục mới lên bảng thông báo để tất cả nhân viên có thể nhìn thấy.",
+                        options: {
+                            A: "in addition",
+                            B: "as though",
+                            C: "namely",
+                            D: "so that"
+                        },
+                        optionTranslations: {
+                            A: "ngoài ra, thêm vào đó (cụm trạng từ liên kết)",
+                            B: "như thể là (liên từ)",
+                            C: "cụ thể là (trạng từ)",
+                            D: "để mà (liên từ chỉ mục đích + mệnh đề)"
+                        },
+                        answer: "D",
+                        explanation: {
+                            ruleHtml: "Mệnh đề sau nêu mục đích của việc niêm yết quy định lên bảng thông báo và có động từ khuyết thiếu <em>can see</em> → chọn liên từ chỉ mục đích <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">so that + S + can + V (để mà)</span>.",
+                            evidenceEn: "Please post the new dress code on the bulletin board <strong>so that</strong> all employees can see it.",
+                            evidenceVi: "Vui lòng đăng quy định trang phục mới lên bảng thông báo để tất cả nhân viên có thể nhìn thấy.",
+                            wrongReasons: [
+                                "<strong>A. in addition:</strong> là trạng từ liên kết bổ sung ý, không nối trực tiếp hai mệnh đề.",
+                                "<strong>B. as though:</strong> nghĩa là \"như thể là\", sai nghĩa mục đích.",
+                                "<strong>C. namely:</strong> nghĩa là \"cụ thể là\" (dùng để liệt kê chi tiết), không phải liên từ chỉ mục đích."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q126',
+                        num: 126,
+                        text: "The contractor will repair the old cabinets ------- replace them with new ones.",
+                        translation: "Nhà thầu sẽ sửa chữa những chiếc tủ cũ thay vì thay thế chúng bằng những chiếc mới.",
+                        options: {
+                            A: "in case",
+                            B: "as soon as",
+                            C: "rather than",
+                            D: "so that"
+                        },
+                        optionTranslations: {
+                            A: "phòng khi (liên từ + mệnh đề)",
+                            B: "ngay khi (liên từ thời gian + mệnh đề)",
+                            C: "thay vì (liên từ chỉ sự lựa chọn/thay thế)",
+                            D: "để mà (liên từ mục đích + mệnh đề)"
+                        },
+                        answer: "C",
+                        explanation: {
+                            ruleHtml: "Hai động từ nguyên mẫu song song là <em>repair</em> (sửa chữa) và <em>replace</em> (thay mới) đại diện cho hai phương án đối lập xử lý những chiếc tủ cũ. Để diễn tả chọn phương án này thay cho phương án kia → dùng <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">rather than + V (thay vì)</span>.",
+                            evidenceEn: "The contractor will repair the old cabinets <strong>rather than</strong> replace them with new ones.",
+                            evidenceVi: "Nhà thầu sẽ sửa chữa những chiếc tủ cũ thay vì thay thế chúng bằng những chiếc mới.",
+                            wrongReasons: [
+                                "<strong>A. in case:</strong> cần một mệnh đề đầy đủ (S + V) theo sau, không đi trực tiếp với động từ nguyên mẫu <em>replace</em>.",
+                                "<strong>B. as soon as:</strong> là liên từ thời gian, bắt buộc đi với mệnh đề.",
+                                "<strong>D. so that:</strong> là liên từ mục đích, bắt buộc đi với mệnh đề."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q127',
+                        num: 127,
+                        text: "Access to the confidential records is limited to authorized personnel ------- the accounting department.",
+                        translation: "Quyền truy cập vào hồ sơ bảo mật chỉ giới hạn cho nhân sự được ủy quyền trong phòng kế toán.",
+                        options: {
+                            A: "when",
+                            B: "in",
+                            C: "during",
+                            D: "because"
+                        },
+                        optionTranslations: {
+                            A: "khi (liên từ thời gian + mệnh đề)",
+                            B: "trong, thuộc (giới từ)",
+                            C: "trong suốt (giới từ thời gian + cụm danh từ)",
+                            D: "bởi vì (liên từ nguyên nhân + mệnh đề)"
+                        },
+                        answer: "B",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là cụm danh từ chỉ bộ phận <em>the accounting department</em> (không có động từ chia thì), bổ nghĩa cho danh từ <em>authorized personnel</em> → chọn giới từ <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">in (trong / thuộc phòng ban nào)</span>.",
+                            evidenceEn: "Access to the confidential records is limited to authorized personnel <strong>in</strong> the accounting department.",
+                            evidenceVi: "Quyền truy cập vào hồ sơ bảo mật chỉ giới hạn cho nhân sự được ủy quyền trong phòng kế toán.",
+                            wrongReasons: [
+                                "<strong>A. when:</strong> là liên từ, cần theo sau bởi một mệnh đề đầy đủ.",
+                                "<strong>C. during:</strong> là giới từ chỉ khoảng thời gian (trong suốt sự kiện/giai đoạn), không dùng với tên phòng ban.",
+                                "<strong>D. because:</strong> là liên từ, bắt buộc phải theo sau bởi mệnh đề."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q128',
+                        num: 128,
+                        text: "------- several customers complained about the delivery fee, the store did not reduce the fee.",
+                        translation: "Mặc dù một số khách hàng phàn nàn về phí giao hàng, cửa hàng vẫn không giảm mức phí đó.",
+                        options: {
+                            A: "Although",
+                            B: "As though",
+                            C: "During",
+                            D: "So that"
+                        },
+                        optionTranslations: {
+                            A: "mặc dù (liên từ nhượng bộ + mệnh đề)",
+                            B: "như thể là (liên từ)",
+                            C: "trong suốt (giới từ + cụm danh từ)",
+                            D: "để mà (liên từ mục đích + mệnh đề)"
+                        },
+                        answer: "A",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là mệnh đề <em>several customers complained about the delivery fee</em>. Vế sau thể hiện kết quả trái với kỳ vọng (cửa hàng vẫn không giảm phí) → chọn liên từ nhượng bộ <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">Although + S + V (Mặc dù)</span>.",
+                            evidenceEn: "<strong>Although</strong> several customers complained about the delivery fee, the store did not reduce the fee.",
+                            evidenceVi: "Mặc dù một số khách hàng phàn nàn về phí giao hàng, cửa hàng vẫn không giảm mức phí đó.",
+                            wrongReasons: [
+                                "<strong>B. As though:</strong> nghĩa là \"như thể là\", không diễn tả sự nhượng bộ ở đầu câu này.",
+                                "<strong>C. During:</strong> là giới từ, không đi với mệnh đề hoàn chỉnh.",
+                                "<strong>D. So that:</strong> chỉ mục đích (để mà), sai hoàn toàn về nghĩa."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q129',
+                        num: 129,
+                        text: "The new employee will be responsible for recording orders ------- checking invoices for the accounting department.",
+                        translation: "Nhân viên mới sẽ chịu trách nhiệm ghi nhận đơn hàng và kiểm tra hóa đơn cho phòng kế toán.",
+                        options: {
+                            A: "and",
+                            B: "so",
+                            C: "in addition",
+                            D: "nor"
+                        },
+                        optionTranslations: {
+                            A: "và (liên từ kết hợp)",
+                            B: "vì vậy (liên từ kết quả)",
+                            C: "ngoài ra (cụm trạng từ liên kết)",
+                            D: "cũng không (liên từ phủ định)"
+                        },
+                        answer: "A",
+                        explanation: {
+                            ruleHtml: "Giới từ <em>for</em> chi phối hai cụm danh động từ (V-ing) song song là <em>recording orders</em> và <em>checking invoices</em>. Hai nhiệm vụ bổ sung cho nhau → dùng liên từ kết hợp <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">and (và)</span>.",
+                            evidenceEn: "The new employee will be responsible for recording orders <strong>and</strong> checking invoices for the accounting department.",
+                            evidenceVi: "Nhân viên mới sẽ chịu trách nhiệm ghi nhận đơn hàng và kiểm tra hóa đơn cho phòng kế toán.",
+                            wrongReasons: [
+                                "<strong>B. so:</strong> chỉ quan hệ nguyên nhân – kết quả giữa hai mệnh đề, không nối hai cụm V-ing song song.",
+                                "<strong>C. in addition:</strong> là cụm trạng từ liên kết (nếu nối hai cụm danh từ/V-ing phải dùng <em>in addition to</em>).",
+                                "<strong>D. nor:</strong> mang nghĩa phủ định (cũng không), không dùng trong câu khẳng định này."
+                            ]
+                        }
+                    },
+                    {
+                        id: 'q130',
+                        num: 130,
+                        text: "The database records the time ------- an authorized employee revises a confidential document.",
+                        translation: "Cơ sở dữ liệu ghi lại thời gian bất cứ khi nào một nhân viên được ủy quyền chỉnh sửa tài liệu bảo mật.",
+                        options: {
+                            A: "despite",
+                            B: "whenever",
+                            C: "for instance",
+                            D: "as well as"
+                        },
+                        optionTranslations: {
+                            A: "mặc dù (giới từ + cụm danh từ)",
+                            B: "bất cứ khi nào, mỗi khi (liên từ thời gian + mệnh đề)",
+                            C: "ví dụ như (cụm từ chuyển tiếp)",
+                            D: "cũng như (liên từ/giới từ nối cụm từ)"
+                        },
+                        answer: "B",
+                        explanation: {
+                            ruleHtml: "Phía sau chỗ trống là mệnh đề đầy đủ <em>an authorized employee revises a confidential document</em>. Để diễn tả sự kiện lặp đi lặp lại (mỗi lần nhân viên sửa tài liệu thì hệ thống lại ghi nhận thời gian) → chọn liên từ <span class=\"bg-[#fce7f3] px-1.5 py-0.5 rounded font-medium text-gray-900\">whenever + S + V (bất cứ khi nào / mỗi khi)</span>.",
+                            evidenceEn: "The database records the time <strong>whenever</strong> an authorized employee revises a confidential document.",
+                            evidenceVi: "Cơ sở dữ liệu ghi lại thời gian bất cứ khi nào một nhân viên được ủy quyền chỉnh sửa tài liệu bảo mật.",
+                            wrongReasons: [
+                                "<strong>A. despite:</strong> là giới từ chỉ đi với cụm danh từ và mang nghĩa nhượng bộ.",
+                                "<strong>C. for instance:</strong> dùng để đưa ví dụ, không phải liên từ nối mệnh đề.",
+                                "<strong>D. as well as:</strong> không dùng để nối mệnh đề chỉ thời điểm lặp lại."
+                            ]
+                        }
+                    }
+                ]
+            }
+        ];
+
+        // --- XÂY DỰNG BẢNG ĐÁP ÁN CHẤM ĐIỂM ---
+        const SCORING_KEYS = {};
+        EXAM_SETS.forEach(set => {
+            SCORING_KEYS[set.id] = {};
+            set.questions.forEach(q => {
+                SCORING_KEYS[set.id][q.id] = q.answer;
+            });
+        });
+
+        // --- NỘI DUNG NỬA TRÁI (HƯỚNG DẪN LÀM BÀI TOEIC PART 5) ---
+        const sharedLeftContent = `
+            <div class="p-6 bg-white min-h-full">
+                <div class="mb-5 border-b border-gray-200 pb-3">
+                    <div class="flex items-center text-slate-500 font-bold text-[15px] tracking-wide uppercase">
+                        <div class="w-[4px] h-[18px] bg-[#c2410c] mr-3 rounded-full"></div>
+                        HƯỚNG DẪN LÀM BÀI
+                    </div>
+                </div>
+
+                <div class="border border-orange-100 bg-[#fffdf8] rounded-2xl p-6 shadow-sm">
+                    <h4 class="font-bold text-gray-900 mb-5 text-[17px]">Cách làm bài TOEIC Part 5 – Conjunctions (Test 01 · 30 câu):</h4>
+                    <ul class="space-y-4 text-gray-600 text-[15px]">
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 rounded-full bg-[#ea580c] mt-2 mr-3 shrink-0"></span>
+                            <span class="leading-relaxed">Đọc kỹ từng câu chứa chỗ trống <code class="bg-orange-100/70 text-[#c2410c] font-bold px-1.5 py-0.5 rounded text-[13px]">-------</code> và xác định xem phía sau là <strong>mệnh đề (S + V)</strong> hay <strong>cụm danh từ / cụm từ song song</strong>.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 rounded-full bg-[#ea580c] mt-2 mr-3 shrink-0"></span>
+                            <span class="leading-relaxed">Phân biệt rõ <strong>liên từ</strong> (<em>because, although, so that, before, once, while...</em>), <strong>giới từ</strong> (<em>because of, despite, during, from, in...</em>) và <strong>trạng từ liên kết</strong> để chọn 1 đáp án đúng nhất <strong>A, B, C hoặc D</strong>.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 rounded-full bg-[#ea580c] mt-2 mr-3 shrink-0"></span>
+                            <span class="leading-relaxed">30 câu hỏi được chia thành <strong>3 bộ đề</strong> (101–110, 111–120, 121–130) ở thanh trên cùng — mọi lựa chọn của bạn đều được tự động lưu lại khi chuyển tab.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 rounded-full bg-[#ea580c] mt-2 mr-3 shrink-0"></span>
+                            <span class="leading-relaxed">Sau khi hoàn tất, nhập họ tên và nhấn <strong class="text-[#c2410c]">"Nộp và Chấm điểm"</strong> để xem tổng điểm trên thang <strong>30/30</strong>, bật nút <strong>Dịch</strong> và đọc <strong>Giải thích chi tiết</strong> từng câu.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        `;
+
+        // --- TRẠNG THÁI TOÀN CỤC ---
+        let activeTabId = EXAM_SETS[0].id;
+        let splitRatio = 38;
+        let isReviewMode = false;
+        window.quizInputs = {};
+        window.isGraded = false;
+        window.tabScores = {};
+        const questionTranslationState = {};
+
+        EXAM_SETS.forEach(set => {
+            window.tabScores[set.id] = { correct: 0, total: set.questions.length };
+        });
+
+        // --- DOM ELEMENTS ---
+        const tabsContainer = document.getElementById('tabs-container');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const resizer = document.getElementById('resizer');
+        const mainContainer = document.getElementById('main-container');
+
+        // --- RENDER NỬA PHẢI (CÂU HỎI TRẮC NGHIỆM PART 5) ---
+        function generateExamHTML(set) {
+            const questionsHTML = set.questions.map(q => {
+                const groupName = `${set.id}-${q.id}`;
+                const optionsHTML = ['A', 'B', 'C', 'D'].map(letter => {
+                    const inputId = `${groupName}-${letter}`;
+                    return `
+                        <label id="label-${inputId}" for="${inputId}" class="mcq-option flex items-start sm:items-center gap-3.5 rounded-xl border border-gray-200 px-4 py-3.5 cursor-pointer hover:bg-indigo-50/40 bg-white">
+                            <input type="radio" name="${groupName}" id="${inputId}" value="${letter}" class="mcq-radio mt-1 sm:mt-0">
+                            <span class="option-text text-[18px] text-gray-800 leading-normal flex-1">
+                                <span class="font-bold text-gray-700 mr-1.5">${letter}.</span>${q.options[letter]}
+                                <span class="question-vi" lang="vi">${q.optionTranslations[letter]}</span>
+                            </span>
+                        </label>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-wrapper">
+                        <!-- Khung thẻ trắng cho câu hỏi -->
+                        <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                            <p class="font-bold text-gray-900 text-[19px] sm:text-[20px] leading-relaxed mb-5">
+                                <span class="text-[#c2410c] mr-1">Câu ${q.num}.</span> ${q.text}
+                                <span class="question-vi font-normal" lang="vi">${q.translation}</span>
+                            </p>
+                            <div class="space-y-3">
+                                ${optionsHTML}
+                            </div>
+                            <div id="feedback-${groupName}" class="mt-4 text-[14px] hidden"></div>
+                        </div>
+
+                        <!-- Khung Giải thích chi tiết riêng biệt (Chỉ hiện sau khi nộp bài) -->
+                        <div id="explanation-${groupName}" class="hidden bg-white border border-gray-200 rounded-2xl p-6 mt-4 shadow-sm animate-fade-in">
+                            <div class="text-gray-900 font-bold text-[15px] border-b border-gray-100 pb-2.5">Giải thích</div>
+                            <p class="text-[15px] text-gray-700 leading-relaxed mt-3">${q.explanation.ruleHtml}</p>
+
+                            <div class="inline-block bg-[#fef08a] font-bold text-gray-900 text-[14px] px-1.5 py-0.5 rounded mt-4 mb-2">Cấu trúc &amp; Dịch câu:</div>
+                            <blockquote class="border-l-4 border-gray-300 pl-4 py-1 italic text-slate-600 text-[14.5px] leading-relaxed space-y-1">
+                                <p class="not-italic text-gray-800">${q.explanation.evidenceEn}</p>
+                                <p>${q.explanation.evidenceVi}</p>
+                            </blockquote>
+
+                            <div class="inline-block bg-[#fef08a] font-bold text-gray-900 text-[14px] px-1.5 py-0.5 rounded mt-4 mb-2">Vì sao các phương án khác sai?</div>
+                            <ul class="space-y-1.5 text-[14.5px] text-gray-700 leading-relaxed list-disc pl-5">
+                                ${q.explanation.wrongReasons.map(reason => `<li>${reason}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="p-5 sm:p-7 pb-20 min-h-full max-w-4xl mx-auto">
+                    <div class="post-submit-bar mb-5 flex flex-wrap gap-3 justify-end items-center">
+                        <!-- Nút Dịch chỉ hiện sau khi nộp bài -->
+                        <button type="button" class="question-translate-button" aria-pressed="false" onclick="toggleQuestionTranslation(this)" aria-label="Dịch câu hỏi và đáp án sang tiếng Việt">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path d="M3 5h12M9 2v3M5 5c1 5 5 8 9 10M13 5c-1 5-5 8-10 11M13 21l4-10 4 10M14.5 17h5"/>
+                            </svg>
+                            Dịch
+                        </button>
+                        <div id="score-display-${set.id}" class="hidden bg-green-100 text-green-800 px-4 py-1.5 rounded-full font-bold text-[14px] border border-green-200">
+                            Điểm: 0/${set.questions.length}
+                        </div>
+                    </div>
+
+                    <!-- Danh sách câu hỏi -->
+                    <div class="part5-questions space-y-6">
+                        ${questionsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- BẬT/TẮT DỊCH CÂU HỎI & PHƯƠNG ÁN (SAU KHI NỘP BÀI) ---
+        window.toggleQuestionTranslation = function(button) {
+            if (!window.isGraded) return;
+            const enabled = button.getAttribute('aria-pressed') !== 'true';
+            questionTranslationState[activeTabId] = enabled;
+            button.setAttribute('aria-pressed', String(enabled));
+            const container = rightPanel.querySelector('.part5-questions');
+            if (container) container.classList.toggle('show-question-translation', enabled);
+        };
+
+        // --- CHUYỂN TAB ---
+        window.switchTab = function(id) {
+            activeTabId = id;
+            renderApp();
+            rightPanel.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // --- RENDER TOÀN BỘ ỨNG DỤNG ---
+        function renderApp() {
+            tabsContainer.innerHTML = EXAM_SETS.map(set => {
+                const isActive = set.id === activeTabId;
+                const activeClass = isActive
+                    ? "bg-[#5850ec] text-white shadow-md"
+                    : "bg-white text-[#5850ec] border border-gray-200 hover:bg-indigo-50";
+                return `<button onclick="switchTab('${set.id}')" class="whitespace-nowrap px-7 py-2.5 rounded-full text-[15px] font-semibold transition-all duration-200 cursor-pointer ${activeClass}">${set.label}</button>`;
+            }).join('');
+
+            leftPanel.innerHTML = sharedLeftContent;
+            const activeSet = EXAM_SETS.find(s => s.id === activeTabId);
+            rightPanel.innerHTML = generateExamHTML(activeSet);
+
+            // Khôi phục trạng thái nút Dịch của tab hiện tại
+            const translateButton = rightPanel.querySelector('.question-translate-button');
+            if (translateButton) {
+                const enabled = !!questionTranslationState[activeTabId];
+                translateButton.setAttribute('aria-pressed', String(enabled));
+                const container = rightPanel.querySelector('.part5-questions');
+                if (container) container.classList.toggle('show-question-translation', enabled);
+            }
+
+            // Khôi phục các đáp án đã chọn
+            for (const [key, value] of Object.entries(window.quizInputs)) {
+                const radio = document.querySelector(`input[name="${key}"][value="${value}"]`);
+                if (radio) {
+                    radio.checked = true;
+                    const label = document.getElementById(`label-${radio.id}`);
+                    if (label) label.classList.add('mcq-selected');
+                }
+            }
+
+            if (window.isGraded) {
+                applyVisualGradingToCurrentTab();
+                const footerScore = document.getElementById('footer-score-display');
+                footerScore.classList.remove('hidden');
+                footerScore.classList.add('flex');
+            }
+        }
+
+        // --- LẮNG NGHE SỰ KIỆN CHỌN ĐÁP ÁN & GHI CHÚ ---
+        const NOTES_STORAGE_KEY = 'toeic_part5_notes_conjunctions_test01';
+
+        function loadNotes() {
+            try {
+                const savedNote = localStorage.getItem(NOTES_STORAGE_KEY);
+                if (savedNote) document.getElementById('user-notes').value = savedNote;
+            } catch (err) {
+                console.warn('Không thể đọc ghi chú từ localStorage:', err);
+            }
+        }
+
+        document.addEventListener('input', (e) => {
+            if (e.target.id === 'user-notes') {
+                try {
+                    localStorage.setItem(NOTES_STORAGE_KEY, e.target.value);
+                } catch (err) {
+                    console.warn('Không thể lưu ghi chú:', err);
+                }
+            }
+        });
+
+        document.addEventListener('change', (e) => {
+            if (e.target.classList.contains('mcq-radio') && !isReviewMode && !window.isGraded) {
+                const groupName = e.target.name;
+                window.quizInputs[groupName] = e.target.value;
+
+                // Cập nhật class highlight cho trình duyệt không hỗ trợ :has()
+                document.querySelectorAll(`input[name="${groupName}"]`).forEach(radio => {
+                    const label = document.getElementById(`label-${radio.id}`);
+                    if (label) label.classList.toggle('mcq-selected', radio.checked);
+                });
+            }
+        });
+
+        // --- THANH KÉO GIÃN (RESIZER) ---
+        let isDragging = false;
+        resizer.addEventListener('mousedown', () => {
+            isDragging = true;
+            document.body.classList.add('no-select');
+            document.body.style.cursor = 'col-resize';
+            resizer.classList.add('bg-gray-100');
+            document.getElementById('resizer-line').classList.add('bg-[#5850ec]');
+            document.getElementById('resizer-handle').classList.add('border-[#5850ec]');
+        });
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const containerRect = mainContainer.getBoundingClientRect();
+            let newRatio = ((e.clientX - containerRect.left) / containerRect.width) * 100;
+            splitRatio = Math.max(22, Math.min(newRatio, 70));
+            leftPanel.style.width = `${splitRatio}%`;
+            rightPanel.style.width = `${100 - splitRatio}%`;
+        });
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                document.body.classList.remove('no-select');
+                document.body.style.cursor = '';
+                resizer.classList.remove('bg-gray-100');
+                document.getElementById('resizer-line').classList.remove('bg-[#5850ec]');
+                document.getElementById('resizer-handle').classList.remove('border-[#5850ec]');
+            }
+        });
+
+        // --- PANEL GHI CHÚ ---
+        window.openNotePanel = () => {
+            document.getElementById('note-panel').classList.remove('translate-x-full');
+            document.getElementById('note-overlay').classList.remove('hidden');
+        };
+        window.closeNotePanel = () => {
+            document.getElementById('note-panel').classList.add('translate-x-full');
+            document.getElementById('note-overlay').classList.add('hidden');
+        };
+
+        // --- CHẤM ĐIỂM NỘI BỘ (DÙNG CHO CẢ HỌC SINH & GIÁO VIÊN XEM LẠI) ---
+        window.gradeTestInternal = function() {
+            window.isGraded = true;
+            document.body.classList.add('submitted');
+
+            let globalCorrect = 0;
+            let globalTotal = 0;
+
+            EXAM_SETS.forEach(set => {
+                let tabCorrect = 0;
+                const tabTotal = set.questions.length;
+
+                set.questions.forEach(q => {
+                    const key = `${set.id}-${q.id}`;
+                    const userVal = (window.quizInputs[key] || "").trim();
+                    if (userVal === q.answer) {
+                        tabCorrect++;
+                    }
+                });
+
+                window.tabScores[set.id] = { correct: tabCorrect, total: tabTotal };
+                globalCorrect += tabCorrect;
+                globalTotal += tabTotal;
+            });
+
+            applyVisualGradingToCurrentTab();
+
+            const footerScoreText = document.getElementById('footer-score-text');
+            footerScoreText.textContent = `${globalCorrect}/${globalTotal}`;
+            const footerScoreDisplay = document.getElementById('footer-score-display');
+            footerScoreDisplay.classList.remove('hidden');
+            footerScoreDisplay.classList.add('flex', 'animate-fade-in');
+
+            return `${globalCorrect}/${globalTotal}`;
+        };
+
+        // --- HIỂN THỊ KẾT QUẢ CHẤM ĐIỂM & KHUNG GIẢI THÍCH CHO TAB HIỆN TẠI ---
+        window.applyVisualGradingToCurrentTab = function() {
+            if (!window.isGraded) return;
+            const currentSet = EXAM_SETS.find(s => s.id === activeTabId);
+            if (!currentSet) return;
+
+            currentSet.questions.forEach(q => {
+                const groupName = `${activeTabId}-${q.id}`;
+                const expectedVal = q.answer;
+                const userVal = (window.quizInputs[groupName] || "").trim();
+                const radios = document.querySelectorAll(`input[name="${groupName}"]`);
+                const feedbackEl = document.getElementById(`feedback-${groupName}`);
+                const explanationEl = document.getElementById(`explanation-${groupName}`);
+
+                radios.forEach(radio => {
+                    radio.disabled = true;
+                    const label = document.getElementById(`label-${radio.id}`);
+                    if (label) {
+                        label.className = "mcq-option flex items-start sm:items-center gap-3.5 rounded-xl border border-gray-200 px-4 py-3.5 bg-white opacity-60";
+                    }
+                });
+
+                if (!userVal) {
+                    if (feedbackEl) {
+                        feedbackEl.innerHTML = `<span class="text-red-600 font-bold mr-1">✗ Bỏ trống.</span> Đáp án đúng: <span class="text-green-700 font-bold">${expectedVal}</span>`;
+                        feedbackEl.className = "mt-4 text-[14.5px] px-4 py-3 bg-red-50 border border-red-200 rounded-xl block animate-fade-in";
+                    }
+                } else if (userVal === expectedVal) {
+                    if (feedbackEl) {
+                        feedbackEl.innerHTML = `<span class="text-green-700 font-bold">✓ Chính xác!</span>`;
+                        feedbackEl.className = "mt-4 text-[14.5px] px-4 py-3 bg-green-50 border border-green-200 rounded-xl block animate-fade-in";
+                    }
+                } else {
+                    if (feedbackEl) {
+                        feedbackEl.innerHTML = `<span class="text-[#ea580c] font-bold">✗ Sai đáp án.</span> Bạn chọn <strong>${userVal}</strong> — Đáp án đúng: <span class="text-green-700 font-bold">${expectedVal}</span>`;
+                        feedbackEl.className = "mt-4 text-[14.5px] px-4 py-3 bg-red-50 border border-red-200 rounded-xl block animate-fade-in";
+                    }
+                    const wrongRadio = document.querySelector(`input[name="${groupName}"][value="${userVal}"]`);
+                    if (wrongRadio) {
+                        const label = document.getElementById(`label-${wrongRadio.id}`);
+                        if (label) {
+                            label.classList.add('mcq-wrong');
+                            label.classList.remove('opacity-60', 'border-gray-200');
+                        }
+                    }
+                }
+
+                // Luôn tô xanh lá đáp án đúng
+                const correctRadio = document.querySelector(`input[name="${groupName}"][value="${expectedVal}"]`);
+                if (correctRadio) {
+                    const label = document.getElementById(`label-${correctRadio.id}`);
+                    if (label) {
+                        label.classList.add('mcq-correct');
+                        label.classList.remove('opacity-60', 'border-gray-200');
+                    }
+                }
+
+                // Hiện khung giải thích chi tiết bên dưới câu hỏi
+                if (explanationEl) {
+                    explanationEl.classList.remove('hidden');
+                }
+            });
+
+            // Hiển thị điểm riêng của bộ đề hiện tại
+            const scoreDisplay = document.getElementById(`score-display-${activeTabId}`);
+            if (scoreDisplay) {
+                const scores = window.tabScores[activeTabId];
+                scoreDisplay.textContent = `Điểm: ${scores.correct}/${scores.total}`;
+                scoreDisplay.classList.remove('hidden');
+            }
+        };
+
+        // --- NỘP BÀI & GỬI KẾT QUẢ QUA GOOGLE APPS SCRIPT ---
+        window.submitAndSendEmail = function() {
+            const studentNameInput = document.getElementById('student-name');
+            const studentName = studentNameInput.value.trim();
+
+            if (!studentName) {
+                showToast("Vui lòng nhập họ và tên của bạn trước khi nộp bài!", "warning");
+                studentNameInput.focus();
+                return;
+            }
+
+            const scoreText = gradeTestInternal();
+
+            if (!GAS_WEB_APP_URL) {
+                showToast("Đã chấm điểm tại chỗ! (Chưa cấu hình GAS_WEB_APP_URL để gửi email).", "warning");
+                return;
+            }
+
+            const btn = document.getElementById('submit-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner"></span> ĐANG GỬI...';
+            btn.disabled = true;
+
+            try {
+                const stateStringify = JSON.stringify(window.quizInputs);
+                const compressedState = LZString.compressToEncodedURIComponent(stateStringify);
+                const currentUrl = window.location.href.split('?')[0];
+
+                fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8',
+                    },
+                    body: JSON.stringify({
+                        studentName: studentName,
+                        scoreText: scoreText,
+                        appUrl: currentUrl,
+                        stateString: compressedState
+                    })
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.status === "success") {
+                        showToast('Thành công! Đã nộp bài và gửi kết quả cho giáo viên.', 'success');
+                        btn.innerHTML = 'ĐÃ NỘP BÀI THÀNH CÔNG';
+                        btn.classList.replace('bg-[#ea580c]', 'bg-green-600');
+                        btn.classList.replace('hover:bg-[#c2410c]', 'hover:bg-green-700');
+                    } else {
+                        showToast('Đã chấm điểm! Có lỗi nội bộ khi gửi mail, hãy thử lại.', 'error');
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Lỗi gửi bài:', error);
+                    showToast('Đã chấm điểm tại chỗ! (Không thể gửi mail do kết nối mạng hoặc giới hạn trình duyệt).', 'warning');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+            } catch (err) {
+                console.error('Lỗi nén dữ liệu:', err);
+                showToast('Đã chấm điểm tại chỗ!', 'info');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+
+            rightPanel.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // --- CHẾ ĐỘ XEM LẠI BÀI CỦA GIÁO VIÊN QUA URL?data=... ---
+        function checkUrlForReviewData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const compressedData = urlParams.get('data');
+
+            if (compressedData) {
+                try {
+                    const decompressedStr = LZString.decompressFromEncodedURIComponent(compressedData);
+                    if (decompressedStr) {
+                        isReviewMode = true;
+                        window.quizInputs = JSON.parse(decompressedStr);
+
+                        const nameInput = document.getElementById('student-name');
+                        nameInput.value = "CHẾ ĐỘ XEM LẠI BÀI CỦA GIÁO VIÊN";
+                        nameInput.disabled = true;
+
+                        const submitBtn = document.getElementById('submit-btn');
+                        submitBtn.innerHTML = 'ĐANG XEM BÀI NỘP';
+                        submitBtn.disabled = true;
+                        submitBtn.classList.replace('bg-[#ea580c]', 'bg-gray-500');
+
+                        renderApp();
+                        gradeTestInternal();
+                    }
+                } catch (e) {
+                    console.error("Lỗi khi giải nén dữ liệu bài làm:", e);
+                    showToast("Đường link bị lỗi hoặc dữ liệu bị hỏng. Không thể xem lại bài!", "error");
+                }
+            }
+        }
+
+        // --- KHỞI TẠO ---
+        loadNotes();
+        renderApp();
+        checkUrlForReviewData();
+    </script>
+</body>
+</html>
